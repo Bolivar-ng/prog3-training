@@ -64,7 +64,7 @@ P3.kapitel([
     titel: 'Funktionale Interfaces und Streams',
     beschreibung: 'Die wichtigsten funktionalen Interfaces im Kopf und welcher Typ zu welchem Lambda passt. Streams: intermediate und terminal Operations, lazy und Ausführungsreihenfolge, reduce und collect, Collectors und Collector.of, stateless und non-interfering.',
     zusammenfassung: true,
-    serien: ['s01', 's02', 's03']
+    serien: ['s01', 's02', 's03', 's04']
   },
   {
     id: 'K90',
@@ -73,6 +73,6 @@ P3.kapitel([
     titel: 'Probetests',
     beschreibung: 'Tests wie in der Prüfung, 30 bis 40 Minuten, Theorie und Praxis aus allen bisherigen Kapiteln plus Prog-2-Wiederholung.',
     zusammenfassung: false,
-    serien: ['t01', 't02', 't03', 't04', 't05', 't06', 't07', 't08', 't09', 't10']
+    serien: ['t01', 't02', 't03', 't04', 't05', 't06', 't07', 't08', 't09', 't10', 't11']
   }
 ]);

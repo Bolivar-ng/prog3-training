@@ -230,6 +230,8 @@ window.P3 = (function () {
 
   function prozent(p, max) { return max ? Math.round((p / max) * 1000) / 10 : 0; }
   function zahl(x) { return String(Math.round(x * 10) / 10).replace('.', ','); }
+  /* Gewicht einer Frage: q.punkte (Standard 1). Gespeichert wird immer der Anteil 0..1. */
+  function gewicht(q) { return q && q.punkte > 0 ? q.punkte : 1; }
   function datum(ts) {
     return new Date(ts).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   }
@@ -243,6 +245,6 @@ window.P3 = (function () {
     PREFIX, VERSION, inhalt, kapitel, serie, zusammenfassung,
     speicher, fortschritt, gemerkt, notizen, einstellungen, verlauf,
     exportieren, importieren, note, notenTabelle,
-    h, rich, codeView, mischen, permutation, prozent, zahl, datum, uhr
+    h, rich, codeView, mischen, permutation, prozent, zahl, gewicht, datum, uhr
   };
 })();

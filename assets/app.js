@@ -88,6 +88,7 @@
       h('span', { class: 'q-num', text: String(opt.nummer) }),
       h('span', { class: 'q-kind', text: P3.typLabel(q) }),
       q.wichtig ? h('span', { class: 'q-wichtig', title: 'Thema kommt in Prüfungen vor', text: 'prüfungsrelevant' }) : null,
+      q.punkte ? h('span', { class: 'q-punkte', text: P3.zahl(P3.gewicht(q)) + (P3.gewicht(q) === 1 ? ' Punkt' : ' Punkte') }) : null,
       h('span', { class: 'q-id', text: q.id }));
     if (modus === 'lernen') {
       const e = fortschritt.von(q.id);
@@ -151,14 +152,37 @@
 
       const setzeUrteil = p => {
         fb.className = 'fb ' + (p === 1 ? 'fb-ok' : p === 0 ? 'fb-bad' : p == null ? '' : 'fb-half');
-        verdict.textContent = p === 1 ? 'Richtig. +1 Punkt'
+        const g = P3.gewicht(q);
+        const pt = x => P3.zahl(x) + (x === 1 ? ' Punkt' : ' Punkte');
+        verdict.textContent = p === 1 ? `Richtig. +${pt(g)}`
           : p === 0 ? (q.type === 'bug' && q.model && T_bugZeilenOk(q, antwort) ? 'Zeilen richtig, Erklärung nicht ausreichend. 0 Punkte' : 'Nicht richtig. 0 Punkte')
-          : p == null ? (q.type === 'bug' ? 'Zeilen richtig markiert. Jetzt deine Erklärung bewerten:' : 'Vergleiche mit der Musterlösung und bewerte dich ehrlich:')
-          : 'Teilweise richtig. +0,5 Punkte';
+          : p == null ? (q.type === 'bug' ? 'Zeilen richtig markiert. Jetzt deine Erklärung bewerten:' : q.kernpunkte ? 'Hake ab, welche Kernpunkte deine Antwort enthält:' : 'Vergleiche mit der Musterlösung und bewerte dich ehrlich:')
+          : `Teilweise richtig. +${pt(p * g)} von ${P3.zahl(g)}`;
       };
       setzeUrteil(punkte);
 
-      if (b.selbst && punkte == null) {
+      const fertigBewertet = p => {
+        setzeUrteil(p);
+        if (modus === 'lernen' && opt.onBuchung) opt.onBuchung(q, p);
+        if (modus === 'auswertung' && opt.onSelbst) opt.onSelbst(q, p);
+      };
+      if (b.selbst && punkte == null && Array.isArray(q.kernpunkte) && q.kernpunkte.length) {
+        const liste = h('div', { class: 'kern' });
+        const boxen = q.kernpunkte.map(k => {
+          const cb = h('input', { type: 'checkbox' });
+          liste.append(h('label', { class: 'kern-item' }, cb, h('span', {}, rich(k))));
+          return cb;
+        });
+        const ok = h('button', { type: 'button', class: 'btn small', text: 'Bewertung übernehmen' });
+        ok.addEventListener('click', () => {
+          const n = boxen.filter(cb => cb.checked).length;
+          boxen.forEach(cb => { cb.disabled = true; });
+          ok.remove();
+          fertigBewertet(Math.round(n / boxen.length * 1000) / 1000);
+        });
+        fb.append(h('div', { class: 'self kern-box' },
+          h('strong', { text: `Kernpunkte (je ${P3.zahl(P3.gewicht(q) / boxen.length)} Punkt${P3.gewicht(q) / boxen.length === 1 ? '' : 'e'}):` }), liste, ok));
+      } else if (b.selbst && punkte == null) {
         const self = h('div', { class: 'self' }, h('span', { text: 'Deine Selbstbewertung:' }));
         [[1, 'Alle Kernpunkte', 'btn'], [0.5, 'Teilweise', 'btn ghost'], [0, 'Nicht getroffen', 'btn ghost']].forEach(([p, label, cls]) => {
           const bt = h('button', { type: 'button', class: cls + ' small', text: label });
@@ -431,7 +455,7 @@
     const tbody = h('tbody');
     const side = h('aside', { class: 'statement', 'aria-label': 'Kontoauszug' },
       h('h2', { text: 'Kontoauszug dieser Sitzung' }), meta,
-      h('div', {}, bal, h('small', { text: ` von ${set.fragen.length} Punkten` })),
+      h('div', {}, bal, h('small', { text: ` von ${P3.zahl(set.fragen.reduce((a, q) => a + P3.gewicht(q), 0))} Punkten` })),
       book,
       h('table', { class: 'topics' }, h('thead', {}, h('tr', {}, h('th', { text: set.gruppen === 'thema' ? 'Thema' : 'Serie' }), h('th', { class: 'n', text: 'richtig' }))), tbody),
       h('button', { type: 'button', class: 'btn ghost', text: 'Neu beginnen', onclick: () => viewLernen(quelle) }),
@@ -445,12 +469,12 @@
       navZaehler();
     }
     function zeichnen() {
-      const summe = [...sitzung.values()].reduce((a, b) => a + b, 0);
+      const summe = [...sitzung.entries()].reduce((a, [id, p]) => a + p * P3.gewicht(inhalt.fragen.get(id)), 0);
       bal.textContent = P3.zahl(summe);
       meta.textContent = sitzung.size ? `${sitzung.size} von ${set.fragen.length} beantwortet, ${P3.zahl(summe)} Punkte` : 'Noch keine Buchungen in dieser Sitzung';
       book.replaceChildren(...(buchungen.length ? buchungen.map(b => h('li', {},
         h('a', { href: '#/lernen/' + quelle, 'data-ziel': 'q-' + b.q.id, text: `${nummern.get(b.q.id)}. ${b.q.t || b.q.id}` }),
-        h('span', { class: 'amt ' + (b.p === 1 ? 'plus' : b.p === 0 ? 'zero' : 'half'), text: b.p === 1 ? '+1' : b.p === 0 ? '0' : '+0,5' })))
+        h('span', { class: 'amt ' + (b.p === 1 ? 'plus' : b.p === 0 ? 'zero' : 'half'), text: b.p === 0 ? '0' : '+' + P3.zahl(b.p * P3.gewicht(b.q)) })))
         : [h('li', { class: 'empty', text: 'Beantworte die erste Frage.' })]));
       tbody.replaceChildren(...gruppen.map(g => {
         const r = g.fragen.filter(q => sitzung.get(q.id) === 1).length;
@@ -510,7 +534,7 @@
     kinder.push(h('div', { class: 'form' },
       h('label', {}, 'Zeit', zeit),
       h('div', { class: 'checks' }, h('label', {}, mischen, 'Fragen in zufälliger Reihenfolge')),
-      h('p', { class: 'hint' }, 'Bewertung: jede Frage 1 Punkt, nur vollständig richtig zählt. Erklär-Aufgaben bewertest du nach der Abgabe selbst (1 / 0,5 / 0). Bestanden ab ', h('strong', { text: einstellungen.lesen().bestehen + ' %' }), ' (in den Einstellungen änderbar).'),
+      h('p', { class: 'hint' }, 'Bewertung: jede Frage 1 Punkt (oder die angegebene Punktzahl), nur vollständig richtig zählt. Erklär- und Begründungsaufgaben bewertest du nach der Abgabe selbst (1 / 0,5 / 0 bzw. über die Kernpunkte). Bestanden ab ', h('strong', { text: einstellungen.lesen().bestehen + ' %' }), ' (in den Einstellungen änderbar).'),
       h('div', { class: 'actions' }, start)));
     seite(set.titel + ' · Prüfung', ...kinder);
   }
@@ -639,8 +663,9 @@
 
   function rechnen(e) {
     const werte = Object.values(e.punkte);
-    e.max = e.fragen.length;
-    e.summe = werte.reduce((a, b) => a + (b || 0), 0);
+    const gw = id => P3.gewicht(inhalt.fragen.get(id));
+    e.max = e.fragen.reduce((a, id) => a + gw(id), 0);
+    e.summe = e.fragen.reduce((a, id) => a + (e.punkte[id] || 0) * gw(id), 0);
     e.offen = werte.filter(v => v == null).length;
     e.prozent = P3.prozent(e.summe, e.max);
     e.note = P3.note(e.prozent);

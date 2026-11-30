@@ -100,6 +100,8 @@ In `prompt`, `options`, `explain` usw. wird `` `Code` `` als Code und `**fett**`
 
 Bewertung: jede Frage 1 Punkt, nur vollständig richtig zählt (bei Erklärungen auch 0,5).
 
+**Gewichtete Fragen (Prüfungsstil):** Mit `punkte: 3` zählt eine Frage 3 Punkte statt 1. Begründungsaufgaben sind `explain`-Fragen mit `kind: 'Begründen'`, `punkte` und `kernpunkte: ['…', '…']`: Nach dem Aufdecken hakt man ab, welche Kernpunkte die eigene Antwort enthält; jeder Kernpunkt zählt gleich viel (Punkte ÷ Anzahl Kernpunkte). Gespeichert wird intern der Anteil 0..1, Summe und Note rechnen gewichtet.
+
 ## Noten
 
 Bestehensgrenze (Standard 50 %, in den Einstellungen änderbar) = 4,0, ab 95 % gibt es 1,0, dazwischen gleich breite Stufen (1,0 1,3 1,7 … 4,0), darunter 5,0.

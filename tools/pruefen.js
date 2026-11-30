@@ -73,6 +73,9 @@ function pruefeSerie(s, k, sname) {
     if (!q.prompt) F('prompt fehlt');
     if (q.fall != null) { if (!faelle.has(q.fall)) F(`Fall "${q.fall}" nicht in faelle`); benutzt.add(q.fall); }
     if (q.modelCode != null && typeof q.modelCode !== 'string') F('modelCode muss ein String sein');
+    if (q.punkte != null && !(typeof q.punkte === 'number' && q.punkte > 0)) F('punkte muss eine positive Zahl sein');
+    if (q.kernpunkte != null && (!Array.isArray(q.kernpunkte) || !q.kernpunkte.length || q.kernpunkte.some(k => typeof k !== 'string' || !k))) F('kernpunkte muss eine Liste von Texten sein');
+    if (q.kernpunkte != null && q.type !== 'explain') F('kernpunkte nur bei explain');
     const codeZeilen = q.code ? q.code.split('\n').length : 0;
     const idx = (i, n) => Number.isInteger(i) && i >= 0 && i < n;
     switch (q.type) {
