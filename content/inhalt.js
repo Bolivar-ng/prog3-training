@@ -67,6 +67,14 @@ P3.kapitel([
     serien: ['s01', 's02', 's03', 's04']
   },
   {
+    id: 'K08',
+    ordner: 'k08',
+    titel: 'Threads',
+    beschreibung: 'Mehrere Ausführungsstränge: Threads starten und steuern (start, run, join, sleep), Race Conditions erkennen, kritische Abschnitte mit synchronized schützen, mit wait und notify aufeinander warten, Threads sauber mit interrupt beenden.',
+    zusammenfassung: true,
+    serien: ['s01', 's02']
+  },
+  {
     id: 'K90',
     ordner: 'tests',
     bereich: 'tests',              // eigener Bereich „Probetests“ oben auf der Startseite
