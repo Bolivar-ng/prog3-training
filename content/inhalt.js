@@ -72,7 +72,7 @@ P3.kapitel([
     titel: 'Threads',
     beschreibung: 'Mehrere Ausführungsstränge: Threads starten und steuern (start, run, join, sleep), Race Conditions erkennen, kritische Abschnitte mit synchronized schützen, mit wait und notify aufeinander warten, Threads sauber mit interrupt beenden.',
     zusammenfassung: true,
-    serien: ['s01', 's02', 's03']
+    serien: ['s01', 's02', 's03', 's04', 's05']
   },
   {
     id: 'K90',
