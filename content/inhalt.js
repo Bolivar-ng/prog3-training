@@ -75,6 +75,14 @@ P3.kapitel([
     serien: ['s01', 's02', 's03', 's04', 's05']
   },
   {
+    id: 'K09',
+    ordner: 'k09',
+    titel: 'Executors',
+    beschreibung: 'Threads nicht mehr von Hand verwalten: Thread-Pools mit ExecutorService, Ergebnisse mit Callable und Future, zeitgesteuerte Aufgaben, Atomic-Klassen sowie Lock und Condition als Alternative zu synchronized und wait/notify.',
+    zusammenfassung: true,
+    serien: ['s01']
+  },
+  {
     id: 'K90',
     ordner: 'tests',
     bereich: 'tests',              // eigener Bereich „Probetests“ oben auf der Startseite
