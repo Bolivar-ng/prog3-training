@@ -80,7 +80,7 @@ P3.kapitel([
     titel: 'Executors',
     beschreibung: 'Threads nicht mehr von Hand verwalten: Thread-Pools mit ExecutorService, Ergebnisse mit Callable und Future, zeitgesteuerte Aufgaben, Atomic-Klassen sowie Lock und Condition als Alternative zu synchronized und wait/notify.',
     zusammenfassung: true,
-    serien: ['s01']
+    serien: ['s01', 's02']
   },
   {
     id: 'K90',
